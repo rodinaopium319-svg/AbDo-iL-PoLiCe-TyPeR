@@ -1,0 +1,70 @@
+<Window x:Class="AbDoSmartTyper.App.Views.ShortcutEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add or Edit Shortcut"
+        Height="540" Width="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource NeutralBgBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Arial">
+
+    <Border Padding="24">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Dialog Title -->
+            <TextBlock Grid.Row="0" x:Name="TitleText" Text="Add New Shortcut" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"/>
+
+            <!-- Shortcut Trigger Field -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                <TextBlock Text="Shortcut Trigger (e.g. س or ty or brb)" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                <TextBox x:Name="TriggerInput" Style="{StaticResource ModernTextBox}" MaxLength="32"/>
+                <TextBlock x:Name="TriggerErrorText" Text="" Foreground="{StaticResource DangerBrush}" FontSize="11" Margin="0,4,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+
+            <!-- Replacement Text Editor -->
+            <StackPanel Grid.Row="2" Margin="0,0,0,16">
+                <TextBlock Text="Replacement Text (Supports Arabic, English, multi-line &amp; Unicode)" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                <TextBox x:Name="ReplacementInput" Style="{StaticResource ModernTextBox}"
+                         AcceptsReturn="True" TextWrapping="Wrap"
+                         Height="140" VerticalScrollBarVisibility="Auto"/>
+                <TextBlock x:Name="ReplacementErrorText" Text="" Foreground="{StaticResource DangerBrush}" FontSize="11" Margin="0,4,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+
+            <!-- Optional Category & Description -->
+            <Grid Grid.Row="3" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Category" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox x:Name="CategoryInput" Style="{StaticResource ModernTextBox}" Text="General"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Description (Optional)" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox x:Name="DescriptionInput" Style="{StaticResource ModernTextBox}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Active Status Checkbox -->
+            <CheckBox Grid.Row="4" x:Name="IsEnabledCheckBox" Content="Enable this shortcut immediately" IsChecked="True" FontWeight="Medium" Margin="0,0,0,24"/>
+
+            <!-- Save / Cancel Buttons -->
+            <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="OnCancelClick" Margin="0,0,10,0"/>
+                <Button Content="Save Shortcut" Style="{StaticResource PrimaryButton}" Click="OnSaveClick"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

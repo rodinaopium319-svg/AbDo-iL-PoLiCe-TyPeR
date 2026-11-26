@@ -1,0 +1,33 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AbDoSmartTyper.Core", "src\AbDoSmartTyper.Core\AbDoSmartTyper.Core.csproj", "{A8E5B31C-2F7A-4F6D-9B21-1B84B5C6E101}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AbDoSmartTyper.App", "src\AbDoSmartTyper.App\AbDoSmartTyper.App.csproj", "{B9F6C42D-3E8B-4A7E-8C32-2C95C6D7F202}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AbDoSmartTyper.Tests", "tests\AbDoSmartTyper.Tests\AbDoSmartTyper.Tests.csproj", "{C107D53E-4F9C-4B8F-9D43-3DA6D7E8A303}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A8E5B31C-2F7A-4F6D-9B21-1B84B5C6E101}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8E5B31C-2F7A-4F6D-9B21-1B84B5C6E101}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8E5B31C-2F7A-4F6D-9B21-1B84B5C6E101}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8E5B31C-2F7A-4F6D-9B21-1B84B5C6E101}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B9F6C42D-3E8B-4A7E-8C32-2C95C6D7F202}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B9F6C42D-3E8B-4A7E-8C32-2C95C6D7F202}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B9F6C42D-3E8B-4A7E-8C32-2C95C6D7F202}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B9F6C42D-3E8B-4A7E-8C32-2C95C6D7F202}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C107D53E-4F9C-4B8F-9D43-3DA6D7E8A303}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C107D53E-4F9C-4B8F-9D43-3DA6D7E8A303}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C107D53E-4F9C-4B8F-9D43-3DA6D7E8A303}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C107D53E-4F9C-4B8F-9D43-3DA6D7E8A303}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

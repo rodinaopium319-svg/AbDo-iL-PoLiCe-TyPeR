@@ -1,0 +1,99 @@
+<Window x:Class="AbDoSmartTyper.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings - AbDo iL PoLiCe TyPeR"
+        Height="620" Width="560"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource NeutralBgBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Arial">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel>
+            <TextBlock Text="Engine &amp; System Settings" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16"/>
+
+            <!-- Activation Key Card -->
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Shortcut Activation Key" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                    <TextBlock Text="Choose which key triggers expansion when a shortcut matches:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                    <ComboBox x:Name="ActivationKeyCombo" Height="36" VerticalContentAlignment="Center" FontSize="13">
+                        <ComboBoxItem Content="Space (Default &amp; Recommended)" Tag="0" IsSelected="True"/>
+                        <ComboBoxItem Content="Enter / Return" Tag="1"/>
+                        <ComboBoxItem Content="Tab" Tag="2"/>
+                        <ComboBoxItem Content="Instant (Trigger immediately upon matching)" Tag="3"/>
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Startup & System Tray Card -->
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Windows Integration" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="StartWithWindowsCheck" Content="Start AbDo iL PoLiCe TyPeR with Windows" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="StartEngineOnLaunchCheck" Content="Start keyboard engine automatically on launch" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="CloseToTrayCheck" Content="Minimize to System Tray when close button is clicked" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="CaseSensitiveCheck" Content="Case-sensitive shortcut matching" Margin="0,0,0,4"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Dedicated Backup, Export & Restore Section -->
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="Advanced Backup &amp; Restore System" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2"/>
+                    <TextBlock Text="Safeguard your shortcuts into versioned UTF-8 backups and restore them anytime." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12"/>
+
+                    <!-- Backup Status Indicators -->
+                    <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Total Saved Shortcuts" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="SavedShortcutsCountText" Text="10 shortcuts" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Last Backup Export" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="LastBackupDateText" Text="Never exported" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource BrandPrimaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Dedicated Action Buttons -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Export My Shortcuts" Style="{StaticResource PrimaryButton}" Click="OnExportClick" ToolTip="Export all shortcuts to a versioned UTF-8 JSON archive"/>
+                        <Button Grid.Column="2" Content="Import / Restore Shortcuts" Style="{StaticResource SecondaryButton}" Click="OnImportRestoreClick" ToolTip="Import shortcuts with Merge or Full Restore modes"/>
+                    </Grid>
+
+                    <TextBlock Text="Safety guarantee: Current shortcuts are automatically backed up before any restore." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12"/>
+
+                    <!-- Secondary Maintenance Actions -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Clear Usage Stats" Style="{StaticResource SecondaryButton}" Click="OnClearHistoryClick"/>
+                        <Button Grid.Column="2" Content="Reset All Settings" Style="{StaticResource SecondaryButton}" Foreground="{StaticResource DangerBrush}" Click="OnResetDefaultsClick"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Save & Close -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Close" Style="{StaticResource SecondaryButton}" Click="OnCloseClick" Margin="0,0,10,0"/>
+                <Button Content="Apply &amp; Save" Style="{StaticResource PrimaryButton}" Click="OnSaveSettingsClick"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

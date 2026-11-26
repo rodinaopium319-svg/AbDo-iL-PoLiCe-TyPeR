@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AbDo iL PoLiCe TyPeR</AssemblyName>
+    <RootNamespace>AbDoSmartTyper.App</RootNamespace>
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>AbDo iL PoLiCe TyPeR</Product>
+    <AssemblyTitle>AbDo iL PoLiCe TyPeR</AssemblyTitle>
+    <Company>AbDo iL PoLiCe TyPeR</Company>
+    <Description>Professional Windows Global Text Expansion and Ultra-Fast Unicode Auto Typing Engine</Description>
+    <Version>1.0.0</Version>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AbDoSmartTyper.Core\AbDoSmartTyper.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app-icon.ico" />
+    <Resource Include="Assets\app-icon.svg" />
+  </ItemGroup>
+</Project>
