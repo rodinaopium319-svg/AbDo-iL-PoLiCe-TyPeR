@@ -84,7 +84,7 @@ public class ShortcutDetectorTests
 
         foreach (char c in "crab ")
         {
-            detector.ProcessKeyEvent(c == ' ' ? Win32Native.VK_SPACE : 0, c);
+            detector.ProcessKeyEvent(c == ' ' ? Win32Native.VK_SPACE : 0u, c);
         }
 
         Assert.False(triggered, "Shortcut should not trigger when embedded in the middle of a word.");
@@ -102,7 +102,7 @@ public class ShortcutDetectorTests
 
         foreach (char c in "hello ab ")
         {
-            detector.ProcessKeyEvent(c == ' ' ? Win32Native.VK_SPACE : 0, c);
+            detector.ProcessKeyEvent(c == ' ' ? Win32Native.VK_SPACE : 0u, c);
         }
 
         Assert.NotNull(matched);
@@ -174,7 +174,7 @@ public class ShortcutDetectorTests
 
         foreach (char c in "test ")
         {
-            detector.ProcessKeyEvent(c == ' ' ? Win32Native.VK_SPACE : 0, c);
+            detector.ProcessKeyEvent(c == ' ' ? Win32Native.VK_SPACE : 0u, c);
         }
 
         Assert.False(triggered);
