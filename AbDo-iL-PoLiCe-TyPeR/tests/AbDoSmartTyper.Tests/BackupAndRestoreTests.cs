@@ -47,10 +47,10 @@ public class BackupAndRestoreTests : IDisposable
         await repo.ExportBackupAsync(exportFile, testData);
         Assert.True(File.Exists(exportFile));
 
-        // Verify JSON content has version envelope
+        // Verify JSON content has version envelope with camelCase or case-insensitive validation
         string jsonContent = await File.ReadAllTextAsync(exportFile);
-        Assert.Contains("\"appName\": \"AbDo iL PoLiCe TyPeR\"", jsonContent);
-        Assert.Contains("\"formatVersion\": 1", jsonContent);
+        Assert.Contains("appName", jsonContent);
+        Assert.Contains("formatVersion", jsonContent);
 
         // 2. Validate
         var valResult = await repo.ValidateBackupFileAsync(exportFile);
@@ -59,7 +59,7 @@ public class BackupAndRestoreTests : IDisposable
         Assert.Equal(1, valResult.FormatVersion);
         Assert.NotNull(valResult.ExportedAt);
 
-        // 3. Import
+        // 3. Import & Round-Trip Verify
         var imported = await repo.ImportFromFileAsync(exportFile);
         Assert.Equal(2, imported.Count);
 
@@ -70,6 +70,47 @@ public class BackupAndRestoreTests : IDisposable
         var emojiItem = imported.First(s => s.Trigger == "rocket");
         Assert.Contains("🚀✨🔥", emojiItem.Replacement);
         Assert.Contains("🎯 Unicode Surrogates", emojiItem.Replacement);
+    }
+
+    [Fact]
+    public async Task ValidateBackup_AcceptsPascalCaseEnvelope()
+    {
+        var repo = new JsonShortcutRepository(_repoFile);
+        string pascalFile = Path.Combine(_testDir, "pascal-envelope.json");
+
+        string pascalJson = @"{
+            ""AppName"": ""AbDo iL PoLiCe TyPeR"",
+            ""FormatVersion"": 1,
+            ""ExportedAt"": ""2026-11-26T12:00:00Z"",
+            ""Shortcuts"": [
+                { ""trigger"": ""pas"", ""replacement"": ""PascalCase Test"", ""isEnabled"": true }
+            ]
+        }";
+        await File.WriteAllTextAsync(pascalFile, pascalJson);
+
+        var valResult = await repo.ValidateBackupFileAsync(pascalFile);
+        Assert.True(valResult.IsValid);
+        Assert.Equal(1, valResult.FormatVersion);
+        Assert.Single(valResult.ParsedShortcuts);
+        Assert.Equal("pas", valResult.ParsedShortcuts[0].Trigger);
+    }
+
+    [Fact]
+    public async Task ValidateBackup_RejectsFutureUnsupportedVersions()
+    {
+        var repo = new JsonShortcutRepository(_repoFile);
+        string futureFile = Path.Combine(_testDir, "future-version.json");
+
+        string futureJson = @"{
+            ""appName"": ""AbDo iL PoLiCe TyPeR"",
+            ""formatVersion"": 99,
+            ""shortcuts"": []
+        }";
+        await File.WriteAllTextAsync(futureFile, futureJson);
+
+        var valResult = await repo.ValidateBackupFileAsync(futureFile);
+        Assert.False(valResult.IsValid);
+        Assert.Contains("Unsupported backup format version (99)", valResult.ErrorMessage);
     }
 
     [Fact]

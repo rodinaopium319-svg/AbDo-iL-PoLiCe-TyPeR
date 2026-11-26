@@ -47,6 +47,16 @@ jobs:
             -p:PublishReadyToRun=false `
             --output "artifacts/AbDo-iL-PoLiCe-TyPeR-Portable-win-x64"
 
+      - name: Verify Published Executable Exists
+        shell: pwsh
+        run: |
+          $exePath = "artifacts/AbDo-iL-PoLiCe-TyPeR-Portable-win-x64/AbDo iL PoLiCe TyPeR.exe"
+          if (-not (Test-Path $exePath)) {
+            Write-Error "Expected executable '$exePath' was not found after publish!"
+            exit 1
+          }
+          Write-Host "Verified executable exists successfully: $exePath"
+
       - name: Include Documentation in Portable Distribution
         shell: pwsh
         run: |

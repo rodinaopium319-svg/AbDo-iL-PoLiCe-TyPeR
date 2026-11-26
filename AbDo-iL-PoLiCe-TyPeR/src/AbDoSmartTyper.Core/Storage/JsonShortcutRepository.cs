@@ -19,8 +19,9 @@ public sealed class JsonShortcutRepository : IShortcutRepository
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
-        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
-        PropertyNameCaseInsensitive = true
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
     };
 
     public string DataDirectory => _appDir;
@@ -85,7 +86,6 @@ public sealed class JsonShortcutRepository : IShortcutRepository
             var items = await JsonSerializer.DeserializeAsync<List<ShortcutItem>>(stream, JsonOptions).ConfigureAwait(false);
             if (items != null)
             {
-                // File was successfully deserialized (even if empty list, it's valid user state)
                 return DeduplicateShortcuts(items);
             }
         }
@@ -100,7 +100,6 @@ public sealed class JsonShortcutRepository : IShortcutRepository
                     var fallback = await JsonSerializer.DeserializeAsync<List<ShortcutItem>>(bStream, JsonOptions).ConfigureAwait(false);
                     if (fallback != null)
                     {
-                        // Restore primary from backup
                         await SaveShortcutsAsync(fallback).ConfigureAwait(false);
                         return DeduplicateShortcuts(fallback);
                     }
@@ -191,23 +190,68 @@ public sealed class JsonShortcutRepository : IShortcutRepository
             using var doc = await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
             var root = doc.RootElement;
 
-            // Scenario A: Versioned Envelope format {"appName": ..., "formatVersion": 1, "shortcuts": [...]}
-            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("shortcuts", out var shortcutsElem))
+            // Scenario A: Versioned Envelope format (supports case-insensitive property lookup & camelCase / PascalCase)
+            if (root.ValueKind == JsonValueKind.Object)
             {
-                int version = root.TryGetProperty("formatVersion", out var vProp) && vProp.TryGetInt32(out int v) ? v : 1;
-                DateTime? exportedAt = root.TryGetProperty("exportedAt", out var dProp) && dProp.TryGetDateTime(out var dt) ? dt : null;
-
-                var parsed = JsonSerializer.Deserialize<List<ShortcutItem>>(shortcutsElem.GetRawText(), JsonOptions);
-                var validItems = (parsed ?? []).Where(s => !string.IsNullOrWhiteSpace(s.Trigger)).ToList();
-
-                return new BackupValidationResult
+                // Case-insensitive lookup helper for JsonElement
+                bool TryGetIgnoreCase(JsonElement obj, string propertyName, out JsonElement val)
                 {
-                    IsValid = true,
-                    FormatVersion = version,
-                    ExportedAt = exportedAt,
-                    ShortcutCount = validItems.Count,
-                    ParsedShortcuts = DeduplicateShortcuts(validItems)
-                };
+                    foreach (var prop in obj.EnumerateObject())
+                    {
+                        if (string.Equals(prop.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            val = prop.Value;
+                            return true;
+                        }
+                    }
+                    val = default;
+                    return false;
+                }
+
+                if (TryGetIgnoreCase(root, "shortcuts", out var shortcutsElem))
+                {
+                    // Validate formatVersion (reject future unsupported versions > 1)
+                    int version = 1;
+                    if (TryGetIgnoreCase(root, "formatVersion", out var vProp) && vProp.TryGetInt32(out int v))
+                    {
+                        version = v;
+                    }
+                    else if (TryGetIgnoreCase(root, "FormatVersion", out var vPropPascal) && vPropPascal.TryGetInt32(out int vp))
+                    {
+                        version = vp;
+                    }
+
+                    if (version > 1)
+                    {
+                        return new BackupValidationResult
+                        {
+                            IsValid = false,
+                            ErrorMessage = $"Unsupported backup format version ({version}). This version of AbDo iL PoLiCe TyPeR supports up to version 1."
+                        };
+                    }
+
+                    DateTime? exportedAt = null;
+                    if (TryGetIgnoreCase(root, "exportedAt", out var dProp) && dProp.TryGetDateTime(out var dt))
+                    {
+                        exportedAt = dt;
+                    }
+                    else if (TryGetIgnoreCase(root, "ExportedAt", out var dPropPascal) && dPropPascal.TryGetDateTime(out var dtp))
+                    {
+                        exportedAt = dtp;
+                    }
+
+                    var parsed = JsonSerializer.Deserialize<List<ShortcutItem>>(shortcutsElem.GetRawText(), JsonOptions);
+                    var validItems = (parsed ?? []).Where(s => !string.IsNullOrWhiteSpace(s.Trigger)).ToList();
+
+                    return new BackupValidationResult
+                    {
+                        IsValid = true,
+                        FormatVersion = version,
+                        ExportedAt = exportedAt,
+                        ShortcutCount = validItems.Count,
+                        ParsedShortcuts = DeduplicateShortcuts(validItems)
+                    };
+                }
             }
 
             // Scenario B: Legacy raw array format [...]
