@@ -1,5 +1,4 @@
 using System.Drawing;
-using System.Reflection;
 using System.Windows;
 using AbDoSmartTyper.App.ViewModels;
 using AbDoSmartTyper.App.Views;
@@ -8,10 +7,13 @@ using Forms = System.Windows.Forms;
 
 namespace AbDoSmartTyper.App;
 
-public partial class App : Application
+public partial class App : System.Windows.Application
 {
     private const string AppMutexName = "AbDo_iL_PoLiCe_TyPeR_SingleInstance_Mutex";
+    private const string ShowWindowEventName = "AbDo_iL_PoLiCe_TyPeR_ShowWindow_Event";
+
     private Mutex? _instanceMutex;
+    private EventWaitHandle? _showWindowEvent;
     private Forms.NotifyIcon? _notifyIcon;
     private SmartTyperEngine? _engine;
     private MainWindow? _mainWindow;
@@ -22,29 +24,36 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // Enforce single instance
-        _instanceMutex = new Mutex(true, AppMutexName, out bool createdNew);
+        // Enforce single instance: only the first process owns the named mutex.
+        _instanceMutex = new Mutex(initiallyOwned: true, AppMutexName, out bool createdNew);
         if (!createdNew)
         {
-            Forms.MessageBox.Show(
-                "AbDo iL PoLiCe TyPeR is already running in the background. Check your Windows System Tray.",
-                "AbDo iL PoLiCe TyPeR",
-                Forms.MessageBoxButtons.OK,
-                Forms.MessageBoxIcon.Information);
+            // Another instance is already running: ask it to show its main window, then exit.
+            try
+            {
+                using var showEvent = EventWaitHandle.OpenExisting(ShowWindowEventName);
+                showEvent.Set();
+            }
+            catch
+            {
+                // The running instance may not have created the event yet; nothing more we can do.
+            }
+
             Shutdown();
             return;
         }
 
-        // Initialize core engine
+        // Named event other instances use to ask this instance to show its window.
+        _showWindowEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowWindowEventName);
+        var listener = new Thread(ListenForShowRequests) { IsBackground = true, Name = "ShowWindowListener" };
+        listener.Start();
+
+        // Initialize core engine and view model
         _engine = new SmartTyperEngine();
-        await _engine.InitializeAsync().ConfigureAwait(true);
-
         _mainViewModel = new MainViewModel(_engine);
-        await _mainViewModel.RefreshShortcutsAsync().ConfigureAwait(true);
-
         _mainWindow = new MainWindow(_mainViewModel);
 
-        // Setup System Tray Icon
+        // Setup the system tray icon before any async work so the app is always reachable.
         SetupNotifyIcon();
 
         // Check if launched with --minimized
@@ -52,6 +61,53 @@ public partial class App : Application
         if (!startMinimized)
         {
             _mainWindow.Show();
+            _mainWindow.Activate();
+        }
+
+        try
+        {
+            await _engine.InitializeAsync().ConfigureAwait(true);
+            await _mainViewModel.RefreshShortcutsAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            Forms.MessageBox.Show(
+                "AbDo iL PoLiCe TyPeR failed to initialize the typing engine:\n" + ex.Message,
+                "Initialization Error",
+                Forms.MessageBoxButtons.OK,
+                Forms.MessageBoxIcon.Error);
+        }
+    }
+
+    private void ListenForShowRequests()
+    {
+        while (Volatile.Read(ref _isShuttingDown) == 0)
+        {
+            try
+            {
+                if (_showWindowEvent == null || !_showWindowEvent.WaitOne())
+                {
+                    break;
+                }
+            }
+            catch
+            {
+                break;
+            }
+
+            if (Volatile.Read(ref _isShuttingDown) != 0)
+            {
+                break;
+            }
+
+            try
+            {
+                Dispatcher.Invoke(ShowMainWindow);
+            }
+            catch
+            {
+                break;
+            }
         }
     }
 
@@ -59,27 +115,12 @@ public partial class App : Application
     {
         _notifyIcon = new Forms.NotifyIcon
         {
-            Text = "AbDo iL PoLiCe TyPeR - Global Auto Typing Engine",
-            Visible = true
+            Text = "AbDo iL PoLiCe TyPeR - Global Auto Typing Engine"
         };
 
-        // Extract embedded icon or fallback to system icon
-        try
-        {
-            var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("AbDoSmartTyper.App.Assets.app-icon.ico");
-            if (stream != null)
-            {
-                _notifyIcon.Icon = new Icon(stream);
-            }
-            else
-            {
-                _notifyIcon.Icon = SystemIcons.Application;
-            }
-        }
-        catch
-        {
-            _notifyIcon.Icon = SystemIcons.Application;
-        }
+        // Load the embedded app icon; fall back to the executable icon, then the system icon.
+        _notifyIcon.Icon = LoadAppIcon();
+        _notifyIcon.Visible = true;
 
         var contextMenu = new Forms.ContextMenuStrip();
 
@@ -108,23 +149,79 @@ public partial class App : Application
         UpdateTrayTooltip();
     }
 
+    private static Icon LoadAppIcon()
+    {
+        // 1. Embedded WPF resource (pack URI)
+        try
+        {
+            var iconUri = new Uri("pack://application:,,,/Assets/app-icon.ico", UriKind.Absolute);
+            var resourceStream = System.Windows.Application.GetResourceStream(iconUri);
+            if (resourceStream != null)
+            {
+                return new Icon(resourceStream.Stream);
+            }
+        }
+        catch
+        {
+            // fall through to the next option
+        }
+
+        // 2. Icon embedded in the executable itself
+        try
+        {
+            string? exe = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(exe))
+            {
+                Icon? extracted = Icon.ExtractAssociatedIcon(exe);
+                if (extracted != null)
+                {
+                    return extracted;
+                }
+            }
+        }
+        catch
+        {
+            // fall through to the system default
+        }
+
+        return SystemIcons.Application;
+    }
+
     public void ShowMainWindow()
     {
-        if (_mainWindow != null)
+        if (_mainViewModel == null)
+        {
+            return;
+        }
+
+        if (_mainWindow == null)
+        {
+            _mainWindow = new MainWindow(_mainViewModel);
+        }
+
+        try
         {
             if (!_mainWindow.IsVisible)
             {
                 _mainWindow.Show();
             }
-
-            if (_mainWindow.WindowState == WindowState.Minimized)
-            {
-                _mainWindow.WindowState = WindowState.Normal;
-            }
-
-            _mainWindow.Activate();
-            _mainWindow.Focus();
         }
+        catch (InvalidOperationException)
+        {
+            // The previous window was closed; create a fresh one.
+            _mainWindow = new MainWindow(_mainViewModel);
+            _mainWindow.Show();
+        }
+
+        if (_mainWindow.WindowState == WindowState.Minimized)
+        {
+            _mainWindow.WindowState = WindowState.Normal;
+        }
+
+        _mainWindow.Activate();
+        _mainWindow.Topmost = true;
+        _mainWindow.Topmost = false;
+        _mainWindow.Focus();
     }
 
     public void UpdateTrayTooltip()
@@ -160,7 +257,22 @@ public partial class App : Application
             _engine?.Dispose();
             _engine = null;
 
-            // 3. Release application mutex safely
+            // 3. Release the show-window event so the listener thread exits
+            if (_showWindowEvent != null)
+            {
+                try
+                {
+                    _showWindowEvent.Set();
+                }
+                catch
+                {
+                    // Ignore: listener is a background thread and exits with the process
+                }
+                _showWindowEvent.Dispose();
+                _showWindowEvent = null;
+            }
+
+            // 4. Release application mutex safely
             if (_instanceMutex != null)
             {
                 try
