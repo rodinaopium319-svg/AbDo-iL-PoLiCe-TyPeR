@@ -16,6 +16,7 @@ public sealed class MainViewModel : ViewModelBase
 
     public ObservableCollection<ShortcutItem> AllShortcuts { get; } = [];
     public ObservableCollection<ShortcutItem> FilteredShortcuts { get; } = [];
+    public ObservableCollection<string> RecentActivity { get; } = [];
 
     public bool IsEngineRunning
     {
@@ -133,9 +134,27 @@ public sealed class MainViewModel : ViewModelBase
 
         _engine.ShortcutExpanded += (_, e) =>
         {
-            LastActivity = $"Expanded '{e.Shortcut.Trigger}' ({e.ElapsedMs} ms)";
-            OnPropertyChanged(nameof(LastActivity));
-            OnPropertyChanged(nameof(TotalExpansionsCount));
+            void Update()
+            {
+                LastActivity = $"Expanded '{e.Shortcut.Trigger}' ({e.ElapsedMs} ms)";
+                RecentActivity.Insert(0, $"{DateTime.Now:HH:mm:ss}   '{e.Shortcut.Trigger}'  →  {e.ElapsedMs} ms");
+                while (RecentActivity.Count > 30)
+                {
+                    RecentActivity.RemoveAt(RecentActivity.Count - 1);
+                }
+                OnPropertyChanged(nameof(LastActivity));
+                OnPropertyChanged(nameof(TotalExpansionsCount));
+            }
+
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher is not null && !dispatcher.CheckAccess())
+            {
+                dispatcher.Invoke(Update);
+            }
+            else
+            {
+                Update();
+            }
         };
     }
 
