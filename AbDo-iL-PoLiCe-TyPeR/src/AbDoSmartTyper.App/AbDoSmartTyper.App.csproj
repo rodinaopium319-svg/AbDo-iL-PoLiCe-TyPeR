@@ -20,6 +20,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AbDoSmartTyper.Core\AbDoSmartTyper.Core.csproj" />
   </ItemGroup>
 
