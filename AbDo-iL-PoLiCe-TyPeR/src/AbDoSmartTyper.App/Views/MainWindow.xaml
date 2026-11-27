@@ -40,14 +40,14 @@
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="AbDo iL PoLiCe TyPeR" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                    <TextBlock Text="Global Text Expansion &amp; High-Speed Auto Typing Engine" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Text="محرك التوسع النصي العام والكتابة الآلية فائقة السرعة · Global Text Expansion Engine" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
                 </StackPanel>
             </StackPanel>
 
             <!-- Right header controls: Settings & Minimize to Tray info -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="Settings" Style="{StaticResource SecondaryButton}" Click="OnOpenSettingsClick" Margin="0,0,10,0"/>
-                <Button Content="Minimize to Tray" Style="{StaticResource SecondaryButton}" Click="OnMinimizeToTrayClick"/>
+                <Button Content="الإعدادات · Settings" Style="{StaticResource SecondaryButton}" Click="OnOpenSettingsClick" Margin="0,0,10,0"/>
+                <Button Content="تصغير للأيقونة · Minimize to Tray" Style="{StaticResource SecondaryButton}" Click="OnMinimizeToTrayClick"/>
             </StackPanel>
         </Grid>
 
@@ -69,7 +69,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="ENGINE STATUS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBlock Text="ENGINE STATUS · حالة المحرك" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                             <Ellipse Width="10" Height="10" Fill="{Binding StatusColor}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -84,11 +84,11 @@
                             VerticalAlignment="Center">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-                                <Setter Property="Content" Value="Stop Engine"/>
+                                <Setter Property="Content" Value="إيقاف المحرك · Stop Engine"/>
                                 <Setter Property="Background" Value="#DC2626"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsEngineRunning}" Value="False">
-                                        <Setter Property="Content" Value="Start Engine"/>
+                                        <Setter Property="Content" Value="تشغيل المحرك · Start Engine"/>
                                         <Setter Property="Background" Value="{StaticResource BrandPrimaryBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -102,7 +102,7 @@
             <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,12,0">
                 <StackPanel>
                     <Grid Margin="0,0,0,6">
-                        <TextBlock Text="TYPING SPEED" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock Text="TYPING SPEED · سرعة الكتابة" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
                         <TextBlock HorizontalAlignment="Right" Text="{Binding SpeedDescription}" FontSize="11" Foreground="{StaticResource BrandPrimaryBrush}" FontWeight="SemiBold"/>
                     </Grid>
 
@@ -125,14 +125,19 @@
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Text="0 ms = Instantaneous injection | 5 ms = Ultra-fast" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Button Content="0 ms · فوري" Tag="0" Click="OnSpeedPresetClick" Padding="10,3" FontSize="11" Margin="0,0,6,0" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="5 ms · فائق السرعة" Tag="5" Click="OnSpeedPresetClick" Padding="10,3" FontSize="11" Margin="0,0,6,0" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="30 ms · طبيعي" Tag="30" Click="OnSpeedPresetClick" Padding="10,3" FontSize="11" Style="{StaticResource SecondaryButton}"/>
+                    </StackPanel>
+                    <TextBlock Text="0 ms = Instantaneous injection | 5 ms = Ultra-fast | 30 ms = Natural pace" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                 </StackPanel>
             </Border>
 
             <!-- Total Shortcuts Card -->
             <Border Grid.Column="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,12,0">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="SAVED SHORTCUTS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Text="SAVED SHORTCUTS · الاختصارات المحفوظة" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
                     <TextBlock Text="{Binding TotalShortcutsCount}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0"/>
                     <TextBlock Text="Unlimited triggers" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                 </StackPanel>
@@ -141,7 +146,7 @@
             <!-- Total Expansions Card -->
             <Border Grid.Column="3" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="TOTAL EXPANSIONS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Text="TOTAL EXPANSIONS · إجمالي التوسعات" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
                     <TextBlock Text="{Binding TotalExpansionsCount}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrandPrimaryBrush}" Margin="0,4,0,0"/>
                     <TextBlock Text="Characters saved" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                 </StackPanel>
@@ -159,16 +164,24 @@
             <!-- Search box -->
             <TextBox Grid.Column="0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                      Style="{StaticResource ModernTextBox}"
-                     ToolTip="Search shortcuts by trigger or replacement text"/>
+                     ToolTip="ابحث بالاختصار أو نص الاستبدال · Search shortcuts by trigger or replacement text"/>
 
             <!-- Right Action: Add Shortcut Button -->
             <StackPanel Grid.Column="2" Orientation="Horizontal">
-                <Button Content="+ Add Shortcut" Style="{StaticResource PrimaryButton}" Click="OnAddShortcutClick"/>
+                <Button Content="⬇ تصدير · Export" Style="{StaticResource SecondaryButton}" Click="OnExportClick" Margin="0,0,8,0" ToolTip="تصدير كل الاختصارات إلى ملف JSON · Export all shortcuts to a JSON backup"/>
+                <Button Content="⬆ استرداد · Import" Style="{StaticResource SecondaryButton}" Click="OnImportClick" Margin="0,0,8,0" ToolTip="استرداد الاختصارات من ملف نسخة احتياطية · Import / restore shortcuts from a backup file"/>
+                <Button Content="+ إضافة اختصار · Add" Style="{StaticResource PrimaryButton}" Click="OnAddShortcutClick"/>
             </StackPanel>
         </Grid>
 
-        <!-- 4. SHORTCUT DATA TABLE -->
-        <Border Grid.Row="3" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+        <!-- 4. SHORTCUT DATA TABLE + EXPANSION ACTIVITY FEED -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" Margin="0,0,12,0">
             <ListView ItemsSource="{Binding FilteredShortcuts}"
                       SelectedItem="{Binding SelectedShortcut}"
                       BorderThickness="0"
@@ -250,6 +263,39 @@
             </ListView>
         </Border>
 
+        <!-- EXPANSION ACTIVITY FEED · سجل التوسعات -->
+        <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="EXPANSION ACTIVITY FEED · سجل التوسعات" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
+                <Grid Grid.Row="1">
+                    <ListBox ItemsSource="{Binding RecentActivity}" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="No expansions triggered yet.&#x0a;لا توجد توسعات بعد." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RecentActivity.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Grid>
+        </Border>
+        </Grid>
+
         <!-- 5. FOOTER STATUS BAR -->
         <Grid Grid.Row="4" Margin="0,14,0,0">
             <Grid.ColumnDefinitions>
@@ -258,7 +304,7 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="Activity: " FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock Text="النشاط · Activity: " FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
                 <TextBlock Text="{Binding LastActivity}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
             </StackPanel>
 
