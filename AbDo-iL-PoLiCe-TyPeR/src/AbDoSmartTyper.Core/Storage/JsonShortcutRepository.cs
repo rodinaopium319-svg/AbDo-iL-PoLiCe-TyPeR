@@ -128,21 +128,19 @@ public sealed class JsonShortcutRepository : IShortcutRepository
             await JsonSerializer.SerializeAsync(stream, list, JsonOptions).ConfigureAwait(false);
         }
 
-        // Backup existing valid file if present
-        if (File.Exists(_filePath))
-        {
-            try
-            {
-                File.Copy(_filePath, _backupPath, overwrite: true);
-            }
-            catch
-            {
-                // Non-fatal backup failure
-            }
-        }
-
         // Atomic replace/move
         File.Move(tempPath, _filePath, overwrite: true);
+
+        // Keep the backup in sync with the last successfully saved state, so a
+        // corrupted primary file can always be recovered, even after the very first save
+        try
+        {
+            File.Copy(_filePath, _backupPath, overwrite: true);
+        }
+        catch
+        {
+            // Non-fatal backup failure
+        }
     }
 
     public async Task ExportBackupAsync(string filePath, IEnumerable<ShortcutItem> shortcuts)
