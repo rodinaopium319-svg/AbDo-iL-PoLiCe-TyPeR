@@ -47,6 +47,13 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path publish\* -DestinationPath AbDo-iL-PoLiCe-TyPeR-Windows-x64.zip -Force
 
+      - name: Stage single-file exe
+        shell: pwsh
+        run: |
+          Copy-Item "publish\AbDo iL PoLiCe TyPeR.exe" AbDo-iL-PoLiCe-TyPeR.exe
+          Get-Item AbDo-iL-PoLiCe-TyPeR.exe | Select-Object Name,Length
+          Get-FileHash AbDo-iL-PoLiCe-TyPeR.exe -Algorithm SHA256 | Select-Object Hash
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -62,7 +69,9 @@ jobs:
           name: AbDo iL PoLiCe TyPeR - latest build
           body: |
             Portable Windows x64 build of AbDo iL PoLiCe TyPeR.
-            Download `AbDo-iL-PoLiCe-TyPeR-Windows-x64.zip`, extract anywhere, run `AbDo iL PoLiCe TyPeR.exe`.
+            Download `AbDo-iL-PoLiCe-TyPeR.exe` and run it directly, or download `AbDo-iL-PoLiCe-TyPeR-Windows-x64.zip`, extract anywhere, run `AbDo iL PoLiCe TyPeR.exe`.
             No .NET installation required (self-contained).
-          files: AbDo-iL-PoLiCe-TyPeR-Windows-x64.zip
+          files: |
+            AbDo-iL-PoLiCe-TyPeR-Windows-x64.zip
+            AbDo-iL-PoLiCe-TyPeR.exe
           make_latest: true
